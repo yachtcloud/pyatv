@@ -167,11 +167,6 @@ class Client:
 
     def handle_set_now_playing_player(self, player: pb.NowPlayingPlayer) -> None:
         """Handle change of now playing player."""
-
-        # YouTube bugfix (https://github.com/postlund/pyatv/issues/2746)
-        if self.active_player and self.active_player.identifier == YOUTUBE_APP_IDENTIFIER:
-            self.active_player.items = []
-
         self.active_player = self.get_player(player)
 
         if self.active_player.is_valid:
@@ -269,6 +264,10 @@ class PlayerStateManager:
         await self._state_updated(player=player)
 
     async def _handle_set_now_playing_client(self, message):
+        # YouTube bugfix (https://github.com/postlund/pyatv/issues/2746)
+        if self._active_client and self._active_client.bundle_identifier == YOUTUBE_APP_IDENTIFIER:
+            self._active_client.active_player.items = []
+
         self._active_client = self.get_client(message.inner().client)
 
         _LOGGER.debug("Active client is now %s", self._active_client.bundle_identifier)
