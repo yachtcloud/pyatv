@@ -13,6 +13,7 @@ _LOGGER = logging.getLogger(__name__)
 
 DEFAULT_PLAYER_ID = "MediaRemote-DefaultPlayer"
 
+YOUTUBE_APP_IDENTIFIER = "com.google.ios.youtube"
 
 class PlayerState:
     """Represent what is currently playing on a device."""
@@ -263,6 +264,10 @@ class PlayerStateManager:
         await self._state_updated(player=player)
 
     async def _handle_set_now_playing_client(self, message):
+        # YouTube bugfix (https://github.com/postlund/pyatv/issues/2746)
+        if self._active_client and self._active_client.bundle_identifier == YOUTUBE_APP_IDENTIFIER:
+            self._active_client.active_player.items = []
+
         self._active_client = self.get_client(message.inner().client)
 
         _LOGGER.debug("Active client is now %s", self._active_client.bundle_identifier)
